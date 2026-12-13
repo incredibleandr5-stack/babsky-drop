@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Бабский Дроп — Честные кейсы</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #12101c; color: #fff; padding: 15px; max-width: 480px; margin: 0 auto; user-select: none; }
+  header { display: flex; justify-content: space-between; align-items: center; background: #1e1b2e; padding: 12px 15px; border-radius: 14px; margin-bottom: 15px; border: 1px solid #2e2947; }
+  .logo { font-weight: 800; font-size: 18px; color: #ff4d8d; }
+  .bal-box { display: flex; align-items: center; gap: 10px; }
+  #balance { font-weight: 700; font-size: 17px; color: #4ade80; }
+  .btn-dep { background: #ff4d8d; color: #fff; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  .btn-dep:active { transform: scale(0.96); }
+  .modal { display: none; background: #1e1b2e; padding: 15px; border-radius: 14px; margin-bottom: 15px; border: 1px solid #ff4d8d; text-align: center; }
+  .modal.active { display: block; }
+  .excuse { color: #fbbf24; font-size: 13px; margin: 8px 0 12px; min-height: 32px; }
+  .dep-row { display: flex; gap: 8px; justify-content: center; }
+  input[type="number"] { width: 100px; padding: 8px; border-radius: 8px; border: 1px solid #444; background: #12101c; color: #fff; font-size: 16px; text-align: center; }
+  .btn-ok { background: #4ade80; color: #12101c; border: none; padding: 8px 15px; border-radius: 8px; font-weight: 700; }
+  .secret-btn { display: none; margin-top: 10px; background: #8b5cf6; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; width: 100%; font-weight: 600; }
+  .case-box { background: #1e1b2e; padding: 15px; border-radius: 16px; text-align: center; margin-bottom: 15px; border: 1px solid #2e2947; }
+  .roulette-wrap { position: relative; overflow: hidden; height: 110px; background: #12101c; border-radius: 12px; margin: 12px 0; border: 2px solid #2e2947; }
+  .pointer { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 3px; height: 100%; background: #ff4d8d; z-index: 10; box-shadow: 0 0 8px #ff4d8d; }
+  .track { display: flex; height: 100%; align-items: center; will-change: transform; }
+  .item { min-width: 100px; height: 96px; margin: 0 4px; background: #252138; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-bottom: 4px solid #888; padding: 4px; }
+  .item img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+  .item .emoji { font-size: 40px; line-height: 52px; }
+  .item .name { font-size: 11px; font-weight: 600; margin-top: 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; }
+  .btn-spin { width: 100%; padding: 14px; background: linear-gradient(90deg, #ff4d8d, #ff758c); border: none; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .btn-spin:disabled { opacity: 0.5; }
+  #win-msg { margin-top: 10px; font-weight: 700; color: #fbbf24; min-height: 22px; font-size: 14px; }
+  .inv-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .inv-card { background: #1e1b2e; border-radius: 12px; padding: 8px; text-align: center; border-bottom: 3px solid #888; }
+  .inv-card img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; }
+  .inv-card .emoji { font-size: 40px; line-height: 54px; }
+  .inv-card .name { font-size: 12px; font-weight: 600; margin: 4px 0; }
+  .btn-sell { width: 100%; background: #2e2947; color: #4ade80; border: none; padding: 5px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">👵 БАБСКИЙ ДРОП</div>
+  <div class="bal-box">
+    <span id="balance">1000 ₽</span>
+    <button class="btn-dep" onclick="openDeposit()">+ Внести</button>
+  </div>
+</header>
+
+<div id="depModal" class="modal">
+  <div style="font-weight: 700;">Пополнение баланса</div>
+  <div id="excuseText" class="excuse">Минималка выросла: инфляция на семечки!</div>
+  <div class="dep-row">
+    <input type="number" id="depInput" value="3">
+    <button class="btn-ok" onclick="processDeposit()">Внести</button>
+  </div>
+  <button id="secretBtn" class="secret-btn" onclick="claimSecret()">🕵️ Раскусил схему (+500 ₽)</button>
+</div>
+
+<div class="case-box">
+  <div style="font-weight: 800; font-size: 17px;">📦 Бабский кейс</div>
+  <div class="roulette-wrap">
+    <div class="pointer"></div>
+    <div class="track" id="track"></div>
+  </div>
+  <button class="btn-spin" id="spinBtn" onclick="spin()">ОТКРЫТЬ ЗА 200 ₽</button>
+  <div id="win-msg"></div>
+</div>
+
+<div class="inv-title">
+  <span>🎒 Твой инвентарь</span>
+  <span id="invCount" style="color:#888;">0 шт.</span>
+</div>
+<div class="inv-grid" id="invGrid"></div>
+
+<script>
+  let balance = 1000, minDep = 0, depClicks = 0, isSpinning = false, inventory = [];
+
+  const excuses = [
+    "Ой, платежный шлюз ушёл на обед. Минимум теперь {min} ₽!",
+    "Налог на роскошь и красивый интерфейс. Вноси от {min} ₽!",
+    "Бабы подняли тариф. Порог: {min} ₽!",
+    "Сервер греется от твоей удачи. Нужно минимум {min} ₽!",
+    "Инфляция в Капской империи! Теперь от {min} ₽!"
+  ];
+
+  const items = [
+    { id: 'kopa', name: 'Копа', price: 90, color: '#9ca3af', emoji: '🐝', weight: 45 },
+    { id: 'shera', name: 'Шера', price: 180, color: '#3b82f6', img: 'sher.jpg', emoji: '🦋', weight: 30 },
+    { id: 'burduzh', name: 'Бурдуж Халифа', price: 450, color: '#a855f7', img: 'бурдужхалифа.jpg', emoji: '🏢', weight: 15 },
+    { id: 'dzhina', name: 'Джина Валентина', price: 1200, color: '#ec4899', emoji: '💃', weight: 7 },
+    { id: 'kapa', name: 'Баба Капа', price: 5000, color: '#fbbf24', img: 'kapa.jpg', emoji: '👵', weight: 3 }
+  ];
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx;
+
+  function playTone(freq, duration, type = 'triangle', delay = 0) {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  }
+
+  function playLuntikMelody(isJackpot) {
+    const theme = [
+      { f: 392.00, t: 0.00, d: 0.16 },
+      { f: 523.25, t: 0.16, d: 0.16 },
+      { f: 659.25, t: 0.32, d: 0.16 },
+      { f: 783.99, t: 0.48, d: 0.28 },
+      { f: 659.25, t: 0.78, d: 0.16 },
+      { f: 783.99, t: 0.96, d: 0.24 },
+      { f: 880.00, t: 1.22, d: 0.18 },
+      { f: 783.99, t: 1.42, d: 0.18 },
+      { f: 659.25, t: 1.62, d: 0.18 },
+      { f: 587.33, t: 1.82, d: 0.18 },
+      { f: 523.25, t: 2.02, d: 0.45 }
+    ];
+    theme.forEach(note => {
+      playTone(note.f, note.d, 'triangle', note.t);
+      if (isJackpot) playTone(note.f * 2, note.d, 'sine', note.t);
+    });
+  }
+
+  function renderVisual(item) {
+    if (item.img) {
+      return `<img src="${encodeURI(item.img)}" alt="${item.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="emoji" style="display:none">${item.emoji}</div>`;
+    }
+    return `<div class="emoji">${item.emoji}</div>`;
+  }
+
+  function updateUI() {
+    document.getElementById('balance').textContent = balance + ' ₽';
+    document.getElementById('invCount').textContent = inventory.length + ' шт.';
+    document.getElementById('invGrid').innerHTML = inventory.map((item, idx) => `
+      <div class="inv-card" style="border-color:${item.color}">
+        ${renderVisual(item)}
+        <div class="name">${item.name}</div>
+        <button class="btn-sell" onclick="sellItem(${idx})">Продать ${item.price} ₽</button>
+      </div>
+    `).join('');
+  }
+
+  function openDeposit() {
+    depClicks++;
+    minDep += 100;
+    document.getElementById('depModal').classList.add('active');
+    document.getElementById('excuseText').textContent = excuses[(depClicks - 1) % excuses.length].replace('{min}', minDep);
+    if (depClicks >= 3) document.getElementById('secretBtn').style.display = 'block';
+  }
+
+  function processDeposit() {
+    const val = parseInt(document.getElementById('depInput').value) || 0;
+    if (val < minDep) {
+      playTone(180, 0.2, 'sawtooth');
+      alert(`Сказано же: минимум ${minDep} ₽! Не жадничай.`);
+      document.getElementById('depInput').value = minDep;
+      return;
+    }
+    balance += val;
+    playTone(600, 0.15);
+    document.getElementById('depModal').classList.remove('active');
+    updateUI();
+  }
+
+  function claimSecret() {
+    balance += 500;
+    playLuntikMelody(false);
+    document.getElementById('secretBtn').remove();
+    document.getElementById('depModal').classList.remove('active');
+    updateUI();
+  }
+
+  function getRandomItem() {
+    const total = items.reduce((s, i) => s + i.weight, 0);
+    let r = Math.random() * total;
+    for (const item of items) {
+      if (r < item.weight) return item;
+      r -= item.weight;
+    }
+    return items[0];
+  }
+
+  function buildTrack(winItem, winIndex) {
+    const track = document.getElementById('track');
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0px)';
+    let html = '';
+    for (let i = 0; i < 45; i++) {
+      const it = (i === winIndex) ? winItem : getRandomItem();
+Используйте код с осторожностью.
+html += <div class="item" style="border-color:${it.color}">${renderVisual(it)}<div class="name">${it.name}</div></div>;
+}
+track.innerHTML = html;
+}
+function spin() {
+if (isSpinning) return;
+if (balance < 200) {
+playTone(160, 0.25, 'sawtooth');
+alert('Не хватает денег! Нажми «+ Внести».');
+return;
+}
+balance -= 200;
+isSpinning = true;
+document.getElementById('spinBtn').disabled = true;
+document.getElementById('win-msg').textContent = 'Крутим барабан...';
+updateUI();
+const winItem = getRandomItem();
+const winIndex = 36;
+buildTrack(winItem, winIndex);
+const spinNotes =;
+let ticks = 0;
+const tickInterval = setInterval(() => {
+playTone(spinNotes[ticks % spinNotes.length], 0.06, 'sine');
+ticks++;
+if (ticks > 22) clearInterval(tickInterval);
+}, 140);
+const track = document.getElementById('track');
+const wrapWidth = document.querySelector('.roulette-wrap').offsetWidth;
+const cardWidth = 108;
+const randomOffset = Math.floor(Math.random() * 50) - 25;
+const targetX = (winIndex * cardWidth) - (wrapWidth / 2) + (cardWidth / 2) + randomOffset;
+requestAnimationFrame(() => {
+requestAnimationFrame(() => {
+track.style.transition = 'transform 3.5s cubic-bezier(0.12, 0.85, 0.25, 1)';
+track.style.transform = translateX(-${targetX}px);
+});
+});
+setTimeout(() => {
+inventory.unshift(winItem);
+isSpinning = false;
+document.getElementById('spinBtn').disabled = false;
+document.getElementById('win-msg').textContent = Выпало: ${winItem.name} (${winItem.price} ₽)!;
+playLuntikMelody(winItem.price >= 450);
+updateUI();
+}, 3600);
+}
+function sellItem(idx) {
+balance += inventory[idx].price;
+inventory.splice(idx, 1);
+playTone(750, 0.1);
+updateUI();
+}
+buildTrack(items[0], 2);
+updateUI();
