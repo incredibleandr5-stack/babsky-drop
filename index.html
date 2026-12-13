@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { background: #14121d; color: #fff; font-family: sans-serif; margin: 0; padding: 15px; }
+  header { display: flex; justify-content: space-between; align-items: center; background: #1e1b2e; padding: 12px; border-radius: 12px; margin-bottom: 15px; }
+  .btn { background: #4ade80; color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; }
+  .card { background: linear-gradient(145deg, #2a1e38, #1e1b2e); border: 2px solid #d946ef; border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px; }
+  .roul { display: none; background: #1e1b2e; padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 20px; border: 1px solid #d946ef; }
+  .win { position: relative; height: 105px; background: #111; overflow: hidden; margin: 10px 0; border-radius: 8px; }
+  .ptr { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #ffbe3d; z-index: 5; }
+  .track { display: flex; height: 100%; align-items: center; }
+  .slot { min-width: 105px; height: 90px; margin: 0 4px; background: #26223a; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 11px; border-bottom: 3px solid #d946ef; text-align: center; padding: 4px; }
+  .inv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .item { background: #1e1b2e; padding: 8px; border-radius: 8px; text-align: center; font-size: 11px; border-bottom: 2px solid #d946ef; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 20px; z-index: 99; }
+  .mbox { background: #1e1b2e; border: 2px solid #ffbe3d; padding: 20px; border-radius: 14px; width: 100%; max-width: 320px; text-align: center; }
+  input { width: 80%; padding: 8px; font-size: 16px; text-align: center; margin: 10px 0; border-radius: 6px; border: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <b style="color:#f0abfc">БАБСКИЙ ДРОП</b>
+  <div><b id="bal" style="color:#4ade80">1000</b> ₽ <button class="btn" onclick="openM()">+ Внести</button></div>
+</header>
+
+<div class="card" onclick="sel()">
+  <div style="font-size:48px">💄</div>
+  <b style="font-size:18px">Бабский кейс</b><br>
+  <small style="color:#cbd5e1">Внутри: Копа, Шера, Бурдуж Халифа, Джина Валентина и Баба Капа</small><br><br>
+  <span class="btn" style="background:#d946ef;color:#fff">Открыть за 200 ₽</span>
+</div>
+
+<div class="roul" id="roul">
+  <b>Бабский кейс (200 ₽)</b>
+  <div class="win"><div class="ptr"></div><div class="track" id="track"></div></div>
+  <button class="btn" style="background:#d946ef;color:#fff" onclick="spin()">Крутить рулетку!</button>
+</div>
+
+<h4>Твой инвентарь:</h4>
+<div class="inv" id="inv"></div>
+
+<div class="modal" id="mod">
+  <div class="mbox">
+    <h3 style="color:#ffbe3d">Пополнение</h3>
+    <input type="number" id="inp" value="3">
+    <p id="err" style="color:#ff6b6b;font-size:13px"></p>
+    <button class="btn" onclick="dep()">Внести</button>
+    <button class="btn" style="background:#444;color:#fff" onclick="mod.style.display='none'">Закрыть</button>
+    <p onclick="bal+=500;ui();mod.style.display='none'" style="font-size:11px;color:#aaa;margin-top:12px;text-decoration:underline">Раскусил схему (+500 ₽)</p>
+  </div>
+</div>
+
+<script>
+  let bal = 1000, busy = false, inv = [], lim = 100;
+  const items = [
+    {n:"Копа",ic:"⛏️",p:90},
+    {n:"Шера",ic:"🎖️",p:180},
+    {n:"Бурдуж Халифа",ic:"👑",p:450},
+    {n:"Джина Валентина",ic:"🧞‍♀️",p:1200},
+    {n:"Баба Капа",ic:"🐝",p:5000}
+  ];
+  function ui() {
+    document.getElementById('bal').innerText = bal;
+    document.getElementById('inv').innerHTML = inv.map((x, i) => `<div class="item"><div style="font-size:24px">${x.ic}</div><b>${x.n}</b><br><button class="btn" style="padding:3px 6px;font-size:10px;margin-top:4px;background:#ef4444;color:#fff" onclick="bal+=${x.p};inv.splice(${i},1);ui()">Продать +${x.p}₽</button></div>`).join('');
+  }
+  function openM() { lim = 100; document.getElementById('inp').value = 3; document.getElementById('err').innerText = ''; document.getElementById('mod').style.display = 'flex'; }
+  function dep() {
+    let v = +document.getElementById('inp').value;
+    if (v < lim) { document.getElementById('err').innerText = 'Ошибка! Минимум ' + lim + '₽'; document.getElementById('inp').value = lim; }
+    else { lim = v + 100; document.getElementById('err').innerText = 'Инфляция на Поляне! Теперь минимум ' + lim + '₽'; document.getElementById('inp').value = lim; }
+  }
+  function sel() {
+    if (busy) return;
+    document.getElementById('roul').style.display = 'block';
+    fill(null);
+  }
+  function fill(win) {
+    let t = document.getElementById('track'); t.style.transition = 'none'; t.style.transform = 'translateX(0)';
+    t.innerHTML = Array.from({length: 30}, (_, idx) => {
+      let x = (idx === 24 && win) ? win : items[Math.floor(Math.random()*items.length)];
+      return `<div class="slot"><div style="font-size:24px">${x.ic}</div><b>${x.n}</b><small style="color:#4ade80">${x.p}₽</small></div>`;
+    }).join('');
+  }
+  function spin() {
+    if (busy) return;
+    if (bal < 200) { openM(); return; }
+    bal -= 200; ui(); busy = true;
+    let win = items[Math.floor(Math.random()*items.length)]; fill(win);
+    let t = document.getElementById('track'), off = (24 * 113) - (document.querySelector('.win').offsetWidth / 2) + 56;
+    setTimeout(() => { t.style.transition = 'transform 3s ease-out'; t.style.transform = 'translateX(-' + off + 'px)'; }, 30);
+    setTimeout(() => { busy = false; inv.unshift(win); ui(); }, 3100);
+  }
+  ui();
+</script>
+</body>
+</html>
