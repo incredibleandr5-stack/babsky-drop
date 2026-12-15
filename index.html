@@ -164,24 +164,32 @@ const CASES = {
       { id: "burduzh", name: "Бурдуж Халифа", price: 450, emoji: "🏢", imgs: ["./IMG_0066.jpeg", "./IMG_0066.JPEG", "./IMG_0066.jpg", "./img_0066.jpeg"], weight: 15, color: "#a855f7" },
       { id: "gina", name: "Джина Валентина", price: 1200, emoji: "💃", imgs: [], weight: 7, color: "#f43f5e" },
       { id: "kapa", name: "Баба Капа", price: 5000, emoji: "👵", imgs: ["./kapa.jpg", "./kapa.JPG", "./kapa.jpeg", "./Kapa.jpg"], weight: 3, color: "#fbbf24" }
-    ]
-  },
-  olymp: {
+    olymp: {
     name: "Олимпийская деревня",
     cost: 350,
     keyCost: 0,
-    badge: "🏅",
+    badgeHtml: '<span class="od-emblem" aria-label="ОД-80">ОД-80</span>',
     baseBg: "linear-gradient(180deg,#78350f,#451a03)",
     lidBg: "linear-gradient(180deg,#f59e0b,#b45309)",
     glowBg: "#fbbf24",
-    items: [
-      { id: "num4", name: "#4", price: 150, emoji: "4️⃣", imgs: [], weight: 36, color: "#9ca3af" },
-      { id: "num5", name: "#5", price: 400, emoji: "🗝", imgs: [], weight: 34, color: "#38bdf8", grantsKey: 1 },
-      { id: "num6", name: "#6", price: 650, emoji: "6️⃣", imgs: [], weight: 20, color: "#a855f7" },
-      { id: "num7", name: "#7", price: 1900, emoji: "7️⃣", imgs: [], weight: 10, color: "#fbbf24" }
-    ]
+    items: Array.from({ length: 86 }, (_, idx) => {
+      const n = idx + 1;
+      const isKey = n === 5;
+      const isTop = n >= 75;
+      const isMid = n >= 45 && n < 75;
+      return {
+        id: `num${n}`,
+        name: `#${n}`,
+        price: 150 + (n - 1) * 20,
+        emoji: isKey ? "🗝" : (isTop ? "🏆" : (isMid ? "🏅" : "🔢")),
+        imgs: [],
+        weight: isKey ? 14 : (isTop ? 1 : (isMid ? 2 : 3)),
+        color: isTop ? "#fbbf24" : (isMid ? "#a855f7" : (isKey ? "#38bdf8" : "#9ca3af")),
+        ...(isKey ? { grantsKey: 1 } : {})
+      };
+    })
   },
-  health: {
+
     name: "Кейс здоровья",
     cost: 0,
     keyCost: 1,
