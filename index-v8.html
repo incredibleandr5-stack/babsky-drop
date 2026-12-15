@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Бабский Дроп</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
+body{background:#0e0c18;color:#fff;padding:12px;max-width:480px;margin:0 auto;user-select:none;-webkit-user-select:none}
+header,.box,.modal{background:#191628;padding:12px;border-radius:14px;margin-bottom:10px;border:1px solid #2d2847}
+header{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.logo{font-weight:800;font-size:15px;color:#ff4d8d}
+.stats{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+#balance{color:#4ade80}
+#keysCnt{color:#38bdf8;background:#10253a;padding:4px 7px;border-radius:8px;border:1px solid #1e4b75}
+button{cursor:pointer;touch-action:manipulation;border:none;font-weight:700;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.btn-dep{background:#ff4d8d;color:#fff;padding:6px 10px;font-size:12px}
+.modal{display:none;border-color:#ff4d8d;text-align:center}
+.modal.on{display:block}
+.excuse{color:#fbbf24;font-size:13px;margin:6px 0 10px}
+input{width:105px;padding:7px;border-radius:8px;border:1px solid #444;background:#0e0c18;color:#fff;font-size:15px;text-align:center;margin-right:6px}
+.btn-ok{background:#4ade80;color:#0e0c18;padding:8px 14px}
+.promo-row{margin-top:10px;padding-top:10px;border-top:1px solid #2d2847}
+.btn-promo{background:#38bdf8;color:#082f49;padding:8px 12px}
+.promo-msg{font-size:12px;margin-top:6px;min-height:15px;color:#38bdf8}
+.sec-btn{display:none;margin-top:8px;background:#8b5cf6;color:#fff;padding:7px;font-size:12px;width:100%}
+.tabs,.c-pick{display:flex;gap:6px;margin-bottom:10px}
+.tab,.c-btn{flex:1;padding:8px 4px;background:#191628;color:#9ca3af;border:1px solid #2d2847;font-size:12px}
+.tab.on,.c-btn.on{background:#ff4d8d;color:#fff;border-color:#ff4d8d}
+.c-btn.health.on{background:#10b981;border-color:#34d399;color:#06281c}
+.c-btn.olymp.on{background:#f59e0b;border-color:#fbbf24;color:#231602}
+.box{text-align:center}
+.stage{perspective:700px;height:122px;display:flex;align-items:center;justify-content:center;margin:8px 0;position:relative}
+.crate{width:176px;height:104px;position:relative;transform-style:preserve-3d;transition:transform .35s ease}
+.crate.shake{animation:shk .45s ease}
+@keyframes shk{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg) scale(1.04)}50%{transform:rotate(5deg) scale(1.06)}80%{transform:rotate(-3deg)}}
+.crate-base{position:absolute;left:0;right:0;bottom:0;height:66px;border-radius:6px 6px 12px 12px;border:2px solid rgba(255,255,255,.28);background:linear-gradient(180deg,#6d214f,#3b1130);box-shadow:inset 0 -10px 18px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.crate-base::before,.crate-base::after{content:"";position:absolute;top:0;bottom:0;width:12px;background:rgba(0,0,0,.28);border-left:1px solid rgba(255,255,255,.16);border-right:1px solid rgba(255,255,255,.16)}
+.crate-base::before{left:14px}.crate-base::after{right:14px}
+.crate-badge{font-size:28px;z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));display:flex;align-items:center;justify-content:center}
+.od-emblem{display:inline-flex;align-items:center;justify-content:center;min-width:68px;height:40px;padding:0 10px;border-radius:999px;background:radial-gradient(circle at 30% 30%,#fde68a,#f59e0b 65%,#92400e);border:2px solid #fef3c7;color:#1f1202;font-weight:900;font-size:15px;letter-spacing:.3px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 1px 2px rgba(255,255,255,.65)}
+.crate-lid{position:absolute;left:-3px;right:-3px;top:6px;height:36px;border-radius:10px 10px 4px 4px;border:2px solid rgba(255,255,255,.35);background:linear-gradient(180deg,#ff4d8d,#b3275a);transform-origin:50% 0;transition:transform .55s cubic-bezier(.2,1.3,.4,1);box-shadow:0 4px 10px rgba(0,0,0,.4);z-index:4;display:flex;align-items:center;justify-content:center}
+.latch{width:34px;height:11px;background:#e5e7eb;border-radius:3px;border:2px solid #374151;margin-top:16px}
+.crate.open .crate-lid{transform:rotateX(118deg) translateY(-6px)}
+.glow{position:absolute;left:16px;right:16px;top:30px;height:20px;border-radius:50%;background:#ff4d8d;opacity:0;transition:opacity .4s,transform .5s;filter:blur(8px);z-index:1}
+.crate.open .glow{opacity:1;transform:scaleY(2.4) translateY(-6px)}
+.r-wrap{position:relative;overflow:hidden;height:102px;background:#0e0c18;border-radius:12px;margin:8px 0;border:2px solid #2d2847}
+.ptr{position:absolute;top:0;left:50%;transform:translateX(-50%);width:3px;height:100%;background:#ff4d8d;z-index:10;box-shadow:0 0 8px #ff4d8d}
+.track{display:flex;height:100%;align-items:center;will-change:transform}
+.item{min-width:96px;height:88px;margin:0 4px;background:#231f36;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:4px solid #888;padding:4px}
+.vbox{position:relative;width:46px;height:46px;display:flex;align-items:center;justify-content:center}
+.vbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;z-index:2}
+.emoji{font-size:34px;line-height:46px}
+.name{font-size:10px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:86px}
+.btn-main{width:100%;padding:13px;background:linear-gradient(90deg,#ff4d8d,#ff758c);color:#fff;font-size:14px}
+.btn-main:disabled{opacity:.5}
+.msg{margin-top:8px;font-weight:700;color:#fbbf24;min-height:18px;font-size:13px}
+.arena{display:flex;align-items:center;gap:8px;margin:10px 0}
+.slot{flex:1;background:#0e0c18;border:2px dashed #2d2847;border-radius:12px;padding:8px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.slot.on{border-style:solid;border-color:#ff4d8d}
+.chance-row{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0;font-size:13px;font-weight:700;color:#4ade80}
+#chanceIn{width:64px;padding:5px;margin:0;border-radius:8px;border:1px solid #2d2847;background:#0e0c18;color:#4ade80;font-size:14px;font-weight:800;text-align:center}
+.wheel{position:relative;width:184px;height:184px;margin:10px auto;border-radius:50%;background:conic-gradient(#22c55e 0deg,#22c55e 0deg,#1e1a33 0deg 360deg);border:4px solid #2d2847;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.wheel-core{width:118px;height:118px;border-radius:50%;background:#0e0c18;border:2px solid #2d2847;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#4ade80;z-index:2}
+.needle{position:absolute;inset:0;transform:rotate(0deg);pointer-events:none;z-index:3}
+.needle::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:16px solid #fbbf24;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+.tlist{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.tcard{min-width:92px;background:#231f36;border:2px solid #2d2847;border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;color:#fff}
+.tcard.on{border-color:#4ade80}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{background:#191628;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #2d2847}
+.card.sel{border-color:#ff4d8d}
+.price{font-size:11px;color:#4ade80;margin:3px 0}
+.btn-sell{background:#334155;color:#fff;font-size:11px;padding:5px;width:100%}
+.empty{grid-column:1/-1;text-align:center;color:#9ca3af;padding:18px;font-size:13px}
+.hide{display:none}
+.diag{margin-top:8px;font-size:11px;color:#9ca3af;word-break:break-word}
+.founder-ov{position:fixed;inset:0;z-index:999;background:rgba(10,8,20,.9);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;overflow:hidden}
+.founder-ov.on{display:flex}
+.fw-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.founder-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:340px}
+.founder-title{font-size:19px;font-weight:900;color:#fde68a;text-shadow:0 2px 12px rgba(251,191,36,.75);margin-bottom:4px}
+.founder-sub{font-size:12px;color:#cbd5e1;margin-bottom:10px}
+.orbit-stage{position:relative;width:236px;height:236px;display:flex;align-items:center;justify-content:center;margin:6px 0 12px}
+.orbit-center{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fde68a,#f59e0b 65%,#92400e);border:3px solid #fef3c7;color:#1f1202;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(251,191,36,.75);z-index:3}
+.orbit-ring{position:absolute;inset:0;animation:orbitSpin 6.5s linear infinite;z-index:2}
+@keyframes orbitSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.orbit-kapa{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;overflow:hidden;border:2px solid #fbbf24;background:#231f36;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.orbit-kapa .vbox{width:46px;height:46px}
+.orbit-kapa .vbox img{border-radius:50%}
+.orbit-kapa .emoji{font-size:26px;line-height:46px}
+.founder-btn{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#1f1202;padding:10px 22px;font-size:14px;border-radius:12px;font-weight:900}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">👑 БАБСКИЙ ДРОП</div>
+  <div class="stats">
+    <span id="keysCnt">🗝 0</span>
+    <span id="balance">1000 ₽</span>
+    <button id="depToggleBtn" type="button" class="btn-dep" onclick="window.toggleDep && window.toggleDep()">+ Внести</button>
+  </div>
+</header>
+
+<div id="depModal" class="modal">
+  <div style="font-weight:800;font-size:14px">Пополнение казны</div>
+  <div id="excuse" class="excuse">Минимум для входа: 100 ₽</div>
+  <div>
+    <input id="depAmt" type="number" value="3">
+    <button id="depTryBtn" type="button" class="btn-ok" onclick="window.tryDeposit && window.tryDeposit()">Пополнить</button>
+  </div>
+  <button id="secBtn" type="button" class="sec-btn" onclick="window.claimSecret && window.claimSecret()">Раскусил схему (+500 ₽)</button>
+  <div class="promo-row">
+    <input id="promoIn" type="text" placeholder="Промокод">
+    <button id="promoBtn" type="button" class="btn-promo" onclick="window.usePromo && window.usePromo()">Ввести</button>
+    <div id="promoMsg" class="promo-msg"></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button id="tCases" type="button" class="tab on" onclick="window.setTab && window.setTab('cases')">Кейсы</button>
+  <button id="tUpg" type="button" class="tab" onclick="window.setTab && window.setTab('upg')">Апгрейд</button>
+</div>
+
+<div id="viewCases" class="box">
+  <div class="c-pick">
+    <button id="cBabsky" type="button" class="c-btn on" onclick="window.pickCase && window.pickCase('babsky')">Бабский<br>200 ₽</button>
+    <button id="cOlymp" type="button" class="c-btn olymp" onclick="window.pickCase && window.pickCase('olymp')">Олимп. дер.<br>350 ₽</button>
+    <button id="cHealth" type="button" class="c-btn health" onclick="window.pickCase && window.pickCase('health')">Здоровье<br>1 🗝</button>
+  </div>
+  <div class="stage">
+    <div id="crate" class="crate">
+      <div id="crateGlow" class="glow"></div>
+      <div id="crateLid" class="crate-lid"><div class="latch"></div></div>
+      <div id="crateBase" class="crate-base"><span id="crateBadge" class="crate-badge">👑</span></div>
+    </div>
+  </div>
+  <div class="r-wrap">
+    <div class="ptr"></div>
+    <div id="track" class="track"></div>
+  </div>
+  <button id="openBtn" type="button" class="btn-main" onclick="window.openCase && window.openCase()">Открыть «Бабский кейс» — 200 ₽</button>
+  <div id="caseMsg" class="msg"></div>
+</div>
+
+<div id="viewUpg" class="box hide">
+  <div style="font-weight:800;font-size:14px">Апгрейдер судьбы</div>
+  <div class="arena">
+    <div id="srcSlot" class="slot"><span style="font-size:11px;color:#9ca3af">Выбери лот ниже</span></div>
+    <div style="font-size:20px;color:#fbbf24">➜</div>
+    <div id="dstSlot" class="slot"><span style="font-size:11px;color:#9ca3af">Выбери цель</span></div>
+  </div>
+  <div class="chance-row">
+    <span id="chanceLbl">Шанс: 0%</span>
+    <input id="chanceIn" type="number" min="5" max="75" value="" oninput="window.onChanceInput && window.onChanceInput(this.value)">
+    <span>%</span>
+  </div>
+  <div id="wheel" class="wheel">
+    <div id="needle" class="needle"></div>
+    <div id="wheelPct" class="wheel-core">0%</div>
+  </div>
+  <div id="tlist" class="tlist"></div>
+  <button id="upgBtn" type="button" class="btn-main" onclick="window.doUpgrade && window.doUpgrade()">Крутить апгрейд</button>
+  <div id="upgMsg" class="msg"></div>
+</div>
+
+<div class="box">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <span style="font-weight:800;font-size:14px">Инвентарь (<span id="invCnt">0</span>)</span>
+    <button id="sellAllBtn" type="button" class="btn-sell" style="width:auto;padding:5px 10px" onclick="window.sellAll && window.sellAll()">Продать всё</button>
+  </div>
+  <div id="invGrid" class="grid"></div>
+  <div id="diag" class="diag">Сборка v8: загрузка...</div>
+</div>
+
+<div id="founderOv" class="founder-ov">
+  <canvas id="fwCanvas" class="fw-canvas"></canvas>
+  <div class="founder-content">
+    <div class="founder-title">Основатели Капской империи!</div>
+    <div class="founder-sub">Славься, великий номер Капской империи!</div>
+    <div class="orbit-stage">
+      <div id="orbitRing" class="orbit-ring"></div>
+      <div id="founderNum" class="orbit-center">#5</div>
+    </div>
+    <button type="button" class="founder-btn" onclick="window.closeFounder && window.closeFounder()">Слава Капской империи!</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var RAW_BASE = "https://raw.githubusercontent.com/incredibleandr5-stack/babsky-drop/main/";
+  var diagEl = document.getElementById("diag");
+
+  window.onerror = function (msg, url, line) {
+    var el = document.getElementById("caseMsg");
+    if (el) el.textContent = "JS: " + msg + " (" + line + ")";
+    if (diagEl) diagEl.textContent = "Ошибка JS: " + msg + " (стр. " + line + ")";
+  };
+
+  function makeCandidates(fileBase, exts) {
+    var list = [];
+    var names = [fileBase, fileBase.toLowerCase(), fileBase.toUpperCase()];
+    var prefixes = ["./", "", RAW_BASE];
+    for (var pi = 0; pi < prefixes.length; pi++) {
+      for (var ni = 0; ni < names.length; ni++) {
+        for (var ei = 0; ei < exts.length; ei++) {
+          var cand = prefixes[pi] + names[ni] + "." + exts[ei];
+          if (list.indexOf(cand) === -1) list.push(cand);
+        }
+      }
+    }
+    return list;
+  }
+
+  var KAPA_IMGS = makeCandidates("kapa", ["jpg", "JPG", "jpeg", "JPEG", "png", "PNG", "webp"]);
+  var ANTHEM_URLS = makeCandidates("gemini-music", ["mp3", "MP3", "wav", "WAV", "m4a", "M4A", "ogg", "OGG"]);
+
+  var olympItems = [];
+  for (var n = 1; n <= 86; n++) {
+    var isFounder = (n === 5 || n === 17);
+    var isKey = (n === 5);
+    var isTop = (n >= 75);
+    var isMid = (n >= 45 && n < 75);
+    var oItem = {
+      id: "num" + n,
+      name: "#" + n,
+      price: 150 + (n - 1) * 20,
+      emoji: isKey ? "🗝" : (isFounder ? "👑" : (isTop ? "🏆" : (isMid ? "🏅" : "🔢"))),
+      imgs: [],
+      weight: isKey ? 14 : (n === 17 ? 10 : (isTop ? 1 : (isMid ? 2 : 3))),
+      color: isFounder ? "#fbbf24" : (isTop ? "#fbbf24" : (isMid ? "#a855f7" : "#9ca3af"))
+    };
+    if (isKey) oItem.grantsKey = 1;
+    if (isFounder) oItem.isFounder = true;
+    olympItems.push(oItem);
+  }
+
+  var CASES = {
+    babsky: {
+      name: "Бабский кейс",
+      cost: 200,
+      keyCost: 0,
+      badgeHtml: "👑",
+      baseBg: "linear-gradient(180deg,#6d214f,#3b1130)",
+      lidBg: "linear-gradient(180deg,#ff4d8d,#b3275a)",
+      glowBg: "#ff4d8d",
+      items: [
+        { id: "kopa", name: "Копа", price: 90, emoji: "🐝", imgs: [], weight: 45, color: "#9ca3af" },
+        { id: "shera", name: "Шера", price: 180, emoji: "🦋", imgs: makeCandidates("IMG_0064", ["jpeg", "JPEG", "jpg", "JPG", "png", "PNG", "webp"]), weight: 30, color: "#38bdf8" },
+        { id: "burduzh", name: "Бурдуж Халифа", price: 450, emoji: "🏢", imgs: makeCandidates("IMG_0066", ["jpeg", "JPEG", "jpg", "JPG", "png", "PNG", "webp"]), weight: 15, color: "#a855f7" },
+        { id: "gina", name: "Джина Валентина", price: 1200, emoji: "💃", imgs: [], weight: 7, color: "#f43f5e" },
+        { id: "kapa", name: "Баба Капа", price: 5000, emoji: "👵", imgs: KAPA_IMGS, weight: 3, color: "#fbbf24" }
+      ]
+    },
+    olymp: {
+      name: "Олимпийская деревня",
+      cost: 350,
+      keyCost: 0,
+      badgeHtml: '<span class="od-emblem" aria-label="ОД-80">ОД-80</span>',
+      baseBg: "linear-gradient(180deg,#78350f,#451a03)",
+      lidBg: "linear-gradient(180deg,#f59e0b,#b45309)",
+      glowBg: "#fbbf24",
+      items: olympItems
+    },
+    health: {
+      name: "Кейс здоровья",
+      cost: 0,
+      keyCost: 1,
+      badgeHtml: "💚",
+      baseBg: "linear-gradient(180deg,#065f46,#022c22)",
+      lidBg: "linear-gradient(180deg,#10b981,#047857)",
+      glowBg: "#34d399",
+      items: [
+        { id: "wip", name: "В разработке", price: 0, emoji: "🚧", imgs: [], weight: 100, color: "#fbbf24", isWip: true }
+      ]
+    }
+  };
+
+  var ALL_ITEMS = [];
+  var caseKeys = Object.keys(CASES);
+  for (var ci = 0; ci < caseKeys.length; ci++) {
+    var cItems = CASES[caseKeys[ci]].items;
+    for (var ii = 0; ii < cItems.length; ii++) {
+      if (!cItems[ii].isWip) ALL_ITEMS.push(cItems[ii]);
+    }
+  }
+
+  var EXCUSES = [
+    "Казначей пьёт чай с плюшками — порог вырос!",
+    "Инфляция в Олимпийской деревне, нужно больше!",
+    "Пчёлы пересчитали мёд: ставка снова поднялась!",
+    "Комиссия за красивый шрифт и блеск крышки!",
+    "Шера случайно нажала кнопку «Ещё дороже»!"
+  ];
+
+  var balance = 1000;
+  var keys = 0;
+  var minDep = 100;
+  var depClicks = 0;
+  var secretClaimed = false;
+  var promoUsed = false;
+  var activeCase = "babsky";
+  var tab = "cases";
+  var busy = false;
+  var inv = [];
+  var uid = 1;
+  var selInvUid = null;
+  var selTargetId = null;
+  var audioCtx = null;
+  var anthemAudio = null;
+  var fwRaf = 0;
+  var fwSpawnTimer = 0;
+  var fwParticles = [];
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playTick() {
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.042);
+    } catch (e) {}
+  }
+
+  function tone(freq, start, dur, vol, type, bassFreq) {
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(vol, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.015);
+
+    if (bassFreq) {
+      var bass = audioCtx.createOscillator();
+      var bGain = audioCtx.createGain();
+      bass.type = "triangle";
+      bass.frequency.setValueAtTime(bassFreq, start);
+      bGain.gain.setValueAtTime(0.0001, start);
+      bGain.gain.linearRampToValueAtTime(vol * 0.48, start + 0.015);
+      bGain.gain.exponentialRampToValueAtTime(0.0001, start + dur * 1.35);
+      bass.connect(bGain);
+      bGain.connect(audioCtx.destination);
+      bass.start(start);
+      bass.stop(start + dur * 1.4);
+    }
+  }
+
+  function playLuntik() {
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      var beat = 0.21;
+      var seq = [
+        [349.23, 0.5, 174.61],
+        [440.00, 0.5, 0],
+        [523.25, 0.5, 174.61],
+        [587.33, 0.5, 0],
+        [523.25, 1.0, 174.61],
+        [440.00, 1.0, 0],
+        [440.00, 0.5, 146.83],
+        [523.25, 0.5, 0],
+        [587.33, 0.5, 146.83],
+        [698.46, 0.5, 0],
+        [659.25, 1.0, 146.83],
+        [587.33, 1.0, 0],
+        [587.33, 0.5, 116.54],
+        [523.25, 0.5, 0],
+        [466.16, 0.5, 116.54],
+        [440.00, 0.5, 0],
+        [392.00, 1.0, 130.81],
+        [523.25, 1.0, 0],
+        [440.00, 0.5, 174.61],
+        [392.00, 0.5, 0],
+        [349.23, 1.5, 174.61]
+      ];
+      var t = audioCtx.currentTime + 0.02;
+      for (var i = 0; i < seq.length; i++) {
+        var freq = seq[i][0];
+        var len = seq[i][1];
+        var bass = seq[i][2];
+        var dur = len * beat;
+        tone(freq, t, dur * 0.92, 0.14, "triangle", bass);
+        tone(freq * 2, t, dur * 0.55, 0.05, "sine", 0);
+        t += dur;
+      }
+    } catch (e) {}
+  }
+
+  function stopAnthem() {
+    if (anthemAudio) {
+      try {
+        anthemAudio.pause();
+        anthemAudio.currentTime = 0;
+      } catch (e) {}
+      anthemAudio = null;
+    }
+  }
+
+  function playAnthem(idx) {
+    if (idx >= ANTHEM_URLS.length) {
+      playLuntik();
+      return;
+    }
+    try {
+      var a = new Audio(ANTHEM_URLS[idx]);
+      anthemAudio = a;
+      var failed = false;
+      function retry() {
+        if (failed) return;
+        failed = true;
+        if (anthemAudio === a) playAnthem(idx + 1);
+      }
+      a.addEventListener("error", retry);
+      var p = a.play();
+      if (p && p.catch) p.catch(retry);
+    } catch (e) {
+      playAnthem(idx + 1);
+    }
+  }
+
+  function escAttr(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  }
+
+  window.nextImg = function (el) {
+    if (!el) return;
+    var list = (el.getAttribute("data-fallbacks") || "").split("|");
+    var next = Number(el.getAttribute("data-idx") || "0") + 1;
+    if (next < list.length && list[next]) {
+      el.setAttribute("data-idx", String(next));
+      el.src = list[next];
+    } else {
+      el.style.display = "none";
+    }
+  };
+
+  function visualHTML(item) {
+    var imgs = item.imgs || [];
+    if (!imgs.length) {
+      return '<div class="vbox"><span class="emoji">' + item.emoji + '</span></div>';
+    }
+    var chain = escAttr(imgs.join("|"));
+    return '<div class="vbox"><span class="emoji">' + item.emoji + '</span><img src="' + escAttr(imgs[0]) + '" alt="' + escAttr(item.name) + '" data-fallbacks="' + chain + '" data-idx="0" onerror="window.nextImg(this)"></div>';
+  }
+
+  function buildOrbitRing() {
+    var ring = document.getElementById("orbitRing");
+    if (!ring) return;
+    var count = 6;
+    var radius = 92;
+    var cx = 118;
+    var cy = 118;
+    var kapaStub = { name: "Баба Капа", emoji: "👵", imgs: KAPA_IMGS };
+    var html = "";
+    for (var i = 0; i < count; i++) {
+      var angle = (i * 2 * Math.PI) / count;
+      var x = Math.round(cx + Math.cos(angle) * radius);
+      var y = Math.round(cy + Math.sin(angle) * radius);
+      html += '<div class="orbit-kapa" style="left:' + x + 'px;top:' + y + 'px">' + visualHTML(kapaStub) + '</div>';
+    }
+    ring.innerHTML = html;
+  }
+
+  function burstFirework(w, h) {
+    var colors = ["#fbbf24", "#ff4d8d", "#38bdf8", "#4ade80", "#a855f7", "#fef3c7"];
+    var bx = w * (0.18 + Math.random() * 0.64);
+    var by = h * (0.14 + Math.random() * 0.48);
+    var color = colors[Math.floor(Math.random() * colors.length)];
+    for (var i = 0; i < 28; i++) {
+      var a = (i * 2 * Math.PI) / 28 + Math.random() * 0.16;
+      var sp = 1.6 + Math.random() * 3.4;
+      fwParticles.push({
+        x: bx,
+        y: by,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: 1,
+        color: color
+      });
+    }
+  }
+
+  function stopFireworks() {
+    if (fwRaf) {
+      cancelAnimationFrame(fwRaf);
+      fwRaf = 0;
+    }
+    if (fwSpawnTimer) {
+      clearInterval(fwSpawnTimer);
+      fwSpawnTimer = 0;
+    }
+    fwParticles = [];
+  }
+
+  function startFireworks() {
+    stopFireworks();
+    var canvas = document.getElementById("fwCanvas");
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    function resize() {
+      canvas.width = window.innerWidth || 390;
+      canvas.height = window.innerHeight || 780;
+    }
+    resize();
+    burstFirework(canvas.width, canvas.height);
+    burstFirework(canvas.width, canvas.height);
+    fwSpawnTimer = setInterval(function () {
+      burstFirework(canvas.width, canvas.height);
+    }, 520);
+
+    function frame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var i = fwParticles.length - 1; i >= 0; i--) {
+        var p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045;
+        p.life -= 0.016;
+        if (p.life <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      fwRaf = requestAnimationFrame(frame);
+    }
+    fwRaf = requestAnimationFrame(frame);
+  }
+
+  function triggerFounder(label) {
+    document.getElementById("founderNum").textContent = label;
+    buildOrbitRing();
+    document.getElementById("founderOv").classList.add("on");
+    startFireworks();
+    stopAnthem();
+    playAnthem(0);
+  }
+
+  function closeFounder() {
+    document.getElementById("founderOv").classList.remove("on");
+    stopFireworks();
+    stopAnthem();
+  }
+
+  function isFounderItem(it) {
+    return Boolean(it && (it.isFounder || it.id === "num5" || it.id === "num17"));
+  }
+
+  function cloneItem(it) {
+    var copy = {
+      uid: uid++,
+      id: it.id,
+      name: it.name,
+      price: it.price,
+      emoji: it.emoji,
+      imgs: it.imgs,
+      weight: it.weight,
+      color: it.color
+    };
+    if (it.grantsKey) copy.grantsKey = it.grantsKey;
+    if (it.isFounder) copy.isFounder = it.isFounder;
+    if (it.isWip) copy.isWip = it.isWip;
+    return copy;
+  }
+
+  function weightedPick(items) {
+    var total = 0;
+    for (var i = 0; i < items.length; i++) total += items[i].weight;
+    var r = Math.random() * total;
+    for (var j = 0; j < items.length; j++) {
+      r -= items[j].weight;
+      if (r <= 0) return items[j];
+    }
+    return items[items.length - 1];
+  }
+
+  function renderStats() {
+    document.getElementById("balance").textContent = balance + " ₽";
+    document.getElementById("keysCnt").textContent = "🗝 " + keys;
+    document.getElementById("invCnt").textContent = String(inv.length);
+    document.getElementById("sellAllBtn").disabled = (inv.length === 0 || busy);
+  }
+
+  function toggleDep() {
+    ensureAudio();
+    document.getElementById("depModal").classList.toggle("on");
+  }
+
+  function tryDeposit() {
+    ensureAudio();
+    depClicks += 1;
+    var excuse = EXCUSES[(depClicks - 1) % EXCUSES.length];
+    if (depClicks === 3 && !secretClaimed) {
+      document.getElementById("secBtn").style.display = "block";
+    }
+    minDep += 100;
+    document.getElementById("excuse").textContent = excuse + " Теперь минимум: " + minDep + " ₽";
+  }
+
+  function claimSecret() {
+    if (secretClaimed) return;
+    secretClaimed = true;
+    balance += 500;
+    document.getElementById("secBtn").style.display = "none";
+    document.getElementById("excuse").textContent = "Схема раскрыта! Начислено +500 ₽.";
+    playLuntik();
+    renderStats();
+  }
+
+  function usePromo() {
+    ensureAudio();
+    var code = document.getElementById("promoIn").value.replace(/\s+/g, "").toUpperCase();
+    var msg = document.getElementById("promoMsg");
+    if (promoUsed) {
+      msg.textContent = "Промокод уже был использован.";
+      return;
+    }
+    if (code === "SHERA") {
+      promoUsed = true;
+      balance += 5000;
+      msg.textContent = "Промокод SHERA принят: +5000 ₽!";
+      playLuntik();
+      renderStats();
+    } else {
+      msg.textContent = "Неверный промокод.";
+    }
+  }
+
+  function setTab(next) {
+    if (busy) return;
+    tab = next;
+    document.getElementById("tCases").classList.toggle("on", tab === "cases");
+    document.getElementById("tUpg").classList.toggle("on", tab === "upg");
+    document.getElementById("viewCases").classList.toggle("hide", tab !== "cases");
+    document.getElementById("viewUpg").classList.toggle("hide", tab !== "upg");
+    renderInventory();
+    if (tab === "upg") renderUpgrade(false);
+  }
+
+  function styleCrate() {
+    var c = CASES[activeCase];
+    document.getElementById("crateBase").style.background = c.baseBg;
+    document.getElementById("crateLid").style.background = c.lidBg;
+    document.getElementById("crateGlow").style.background = c.glowBg;
+    document.getElementById("crateBadge").innerHTML = c.badgeHtml;
+    var priceTxt = c.keyCost > 0 ? (c.keyCost + " 🗝") : (c.cost + " ₽");
+    document.getElementById("openBtn").textContent = "Открыть «" + c.name + "» — " + priceTxt;
+  }
+
+  function fillIdleTrack() {
+    var c = CASES[activeCase];
+    var track = document.getElementById("track");
+    track.style.transition = "none";
+    track.style.transform = "translateX(0px)";
+    var html = "";
+    for (var i = 0; i < 12; i++) {
+      var it = c.items[i % c.items.length];
+      html += '<div class="item" style="border-bottom-color:' + it.color + '">' + visualHTML(it) + '<div class="name">' + it.name + '</div></div>';
+    }
+    track.innerHTML = html;
+  }
+
+  function pickCase(id) {
+    if (busy) return;
+    activeCase = id;
+    document.getElementById("cBabsky").classList.toggle("on", id === "babsky");
+    document.getElementById("cOlymp").classList.toggle("on", id === "olymp");
+    document.getElementById("cHealth").classList.toggle("on", id === "health");
+    document.getElementById("crate").classList.remove("open", "shake");
+    document.getElementById("caseMsg").textContent = "";
+    styleCrate();
+    fillIdleTrack();
+  }
+
+  function openCase() {
+    if (busy) return;
+    ensureAudio();
+    var c = CASES[activeCase];
+    var msg = document.getElementById("caseMsg");
+    if (c.keyCost > 0) {
+      if (keys < c.keyCost) {
+        msg.textContent = "Нужен 1 Ключ здоровья (выпадает в «Олимпийской деревне»).";
+        return;
+      }
+      keys -= c.keyCost;
+    } else {
+      if (balance < c.cost) {
+        msg.textContent = "Недостаточно средств на балансе.";
+        return;
+      }
+      balance -= c.cost;
+    }
+
+    busy = true;
+    renderStats();
+    document.getElementById("openBtn").disabled = true;
+    msg.textContent = "Открываем кейс...";
+
+    var crate = document.getElementById("crate");
+    crate.classList.remove("open", "shake");
+    void crate.offsetWidth;
+    crate.classList.add("shake");
+
+    var winner = weightedPick(c.items);
+    var totalCards = 42;
+    var winIdx = 34;
+    var track = document.getElementById("track");
+    track.style.transition = "none";
+    track.style.transform = "translateX(0px)";
+
+    var cardsHtml = "";
+    for (var i = 0; i < totalCards; i++) {
+      var it = (i === winIdx) ? winner : weightedPick(c.items);
+      cardsHtml += '<div class="item" style="border-bottom-color:' + it.color + '">' + visualHTML(it) + '<div class="name">' + it.name + '</div></div>';
+    }
+    track.innerHTML = cardsHtml;
+
+    setTimeout(function () {
+      crate.classList.remove("shake");
+      crate.classList.add("open");
+
+      var step = 104;
+      var wrapW = track.parentElement.clientWidth || 320;
+      var jitter = Math.floor(Math.random() * 34) - 17;
+      var targetX = -(winIdx * step + 52 - wrapW / 2 + jitter);
+
+      var tickCount = 0;
+      var tickTimer = setInterval(function () {
+        tickCount += 1;
+        playTick();
+        if (tickCount >= 18) clearInterval(tickTimer);
+      }, 155);
+
+      track.style.transition = "transform 3.1s cubic-bezier(0.12, 0.85, 0.18, 1)";
+      track.style.transform = "translateX(" + targetX + "px)";
+
+      setTimeout(function () {
+        clearInterval(tickTimer);
+        if (winner.isWip) {
+          keys += c.keyCost;
+          msg.textContent = "Выпало: В разработке — кейс ещё не работает, ключ возвращён!";
+          playLuntik();
+        } else {
+          inv.unshift(cloneItem(winner));
+          if (winner.grantsKey) keys += winner.grantsKey;
+          if (isFounderItem(winner)) {
+            msg.textContent = "Основатели Капской империи! Выпал номер " + winner.name + " (" + winner.price + " ₽)!";
+            triggerFounder(winner.name);
+          } else {
+            msg.textContent = "Выпало: " + winner.name + " (" + winner.price + " ₽)";
+            playLuntik();
+          }
+        }
+        busy = false;
+        document.getElementById("openBtn").disabled = false;
+        renderStats();
+        renderInventory();
+      }, 3200);
+    }, 460);
+  }
+
+  function findInvIndex(id) {
+    for (var i = 0; i < inv.length; i++) {
+      if (inv[i].uid === id) return i;
+    }
+    return -1;
+  }
+
+  function sellItem(id) {
+    if (busy) return;
+    var idx = findInvIndex(id);
+    if (idx === -1) return;
+    balance += inv[idx].price;
+    inv.splice(idx, 1);
+    if (selInvUid === id) {
+      selInvUid = null;
+      selTargetId = null;
+    }
+    renderStats();
+    renderInventory();
+    if (tab === "upg") renderUpgrade(false);
+  }
+
+  function sellAll() {
+    if (busy || inv.length === 0) return;
+    for (var i = 0; i < inv.length; i++) balance += inv[i].price;
+    inv = [];
+    selInvUid = null;
+    selTargetId = null;
+    renderStats();
+    renderInventory();
+    if (tab === "upg") renderUpgrade(false);
+  }
+
+  function selectForUpgrade(id) {
+    if (busy) return;
+    selInvUid = id;
+    var idx = findInvIndex(id);
+    var src = idx >= 0 ? inv[idx] : null;
+    var targets = getTargets(src);
+    var found = false;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].id === selTargetId) found = true;
+    }
+    if (!found) {
+      selTargetId = targets.length ? targets[0].id : null;
+    }
+    renderInventory();
+    renderUpgrade(false);
+  }
+
+  function getTargets(src) {
+    if (!src) return [];
+    var res = [];
+    for (var i = 0; i < ALL_ITEMS.length; i++) {
+      if (ALL_ITEMS[i].price > src.price) res.push(ALL_ITEMS[i]);
+    }
+    res.sort(function (a, b) { return a.price - b.price; });
+    return res;
+  }
+
+  function calcChance(src, dst) {
+    if (!src || !dst) return 0;
+    return Math.min(75, Math.max(5, Math.round((src.price / dst.price) * 85)));
+  }
+
+  function pickTarget(id) {
+    if (busy) return;
+    selTargetId = id;
+    renderUpgrade(false);
+  }
+
+  function updateWheelUI(chance) {
+    var deg = chance * 3.6;
+    document.getElementById("chanceLbl").textContent = "Шанс: " + chance + "%";
+    document.getElementById("wheelPct").textContent = chance + "%";
+    document.getElementById("wheel").style.background =
+      "conic-gradient(#22c55e 0deg " + deg + "deg, #1e1a33 " + deg + "deg 360deg)";
+  }
+
+  function renderUpgrade(keepInput) {
+    var idx = findInvIndex(selInvUid);
+    var src = idx >= 0 ? inv[idx] : null;
+    var targets = getTargets(src);
+    var dst = null;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].id === selTargetId) {
+        dst = targets[i];
+        break;
+      }
+    }
+
+    var srcSlot = document.getElementById("srcSlot");
+    srcSlot.classList.toggle("on", Boolean(src));
+    srcSlot.innerHTML = src
+      ? (visualHTML(src) + '<div class="name">' + src.name + '</div><div class="price">' + src.price + ' ₽</div>')
+      : '<span style="font-size:11px;color:#9ca3af">Выбери лот ниже</span>';
+
+    var dstSlot = document.getElementById("dstSlot");
+    dstSlot.classList.toggle("on", Boolean(dst));
+    dstSlot.innerHTML = dst
+      ? (visualHTML(dst) + '<div class="name">' + dst.name + '</div><div class="price">' + dst.price + ' ₽</div>')
+      : ('<span style="font-size:11px;color:#9ca3af">' + (src ? "Нет целей дороже" : "Выбери цель") + '</span>');
+
+    var tHtml = "";
+    for (var j = 0; j < targets.length; j++) {
+      var t = targets[j];
+      var onCls = (dst && dst.id === t.id) ? " on" : "";
+      tHtml += '<button type="button" class="tcard' + onCls + '" onclick="window.pickTarget(\'' + t.id + '\')">' +
+        visualHTML(t) + '<div class="name">' + t.name + '</div><div class="price">' + t.price + ' ₽</div></button>';
+    }
+    document.getElementById("tlist").innerHTML = tHtml;
+
+    var chance = calcChance(src, dst);
+    if (!keepInput) {
+      document.getElementById("chanceIn").value = chance ? String(chance) : "";
+    }
+    updateWheelUI(chance);
+    document.getElementById("upgBtn").disabled = (!src || !dst || busy);
+  }
+
+  function doUpgrade() {
+    if (busy) return;
+    var srcIdx = findInvIndex(selInvUid);
+    if (srcIdx === -1) return;
+    var src = inv[srcIdx];
+    var targets = getTargets(src);
+    var dst = null;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].id === selTargetId) {
+        dst = targets[i];
+        break;
+      }
+    }
+    if (!dst) return;
+
+    ensureAudio();
+    busy = true;
+    document.getElementById("upgBtn").disabled = true;
+    var msg = document.getElementById("upgMsg");
+    msg.textContent = "Крутим колесо...";
+
+    var chance = calcChance(src, dst);
+    var roll = Math.random() * 100;
+    var targetDeg = 360 * 5 + roll * 3.6;
+    var needle = document.getElementById("needle");
+    needle.style.transition = "none";
+    needle.style.transform = "rotate(0deg)";
+    void needle.offsetWidth;
+    needle.style.transition = "transform 2.6s cubic-bezier(0.12, 0.85, 0.16, 1)";
+    needle.style.transform = "rotate(" + targetDeg + "deg)";
+
+    var ticks = 0;
+    var timer = setInterval(function () {
+      ticks += 1;
+      playTick();
+      if (ticks >= 16) clearInterval(timer);
+    }, 150);
+
+    setTimeout(function () {
+      clearInterval(timer);
+      inv.splice(srcIdx, 1);
+      selInvUid = null;
+      selTargetId = null;
+
+      if (roll < chance) {
+        inv.unshift(cloneItem(dst));
+        if (dst.grantsKey) keys += dst.grantsKey;
+        if (isFounderItem(dst)) {
+          msg.textContent = "Основатели Капской империи! Получен " + dst.name + " (" + dst.price + " ₽)!";
+          triggerFounder(dst.name);
+        } else {
+          msg.textContent = "Успех! Получен лот: " + dst.name + " (" + dst.price + " ₽)";
+          playLuntik();
+        }
+      } else {
+        msg.textContent = "Не повезло (" + roll.toFixed(1) + "% при шансе " + chance + "%).";
+      }
+
+      busy = false;
+      renderStats();
+      renderInventory();
+      renderUpgrade(false);
+    }, 2680);
+  }
+
+  function onChanceInput(val) {
+    if (busy) return;
+    var raw = Number(val);
+    if (!isFinite(raw)) return;
+    var wanted = Math.min(75, Math.max(5, Math.round(raw)));
+    var idx = findInvIndex(selInvUid);
+    var src = idx >= 0 ? inv[idx] : null;
+    if (!src) {
+      updateWheelUI(wanted);
+      return;
+    }
+    var targets = getTargets(src);
+    if (!targets.length) {
+      updateWheelUI(0);
+      return;
+    }
+    var idealPrice = (src.price * 85) / wanted;
+    var best = targets[0];
+    var bestDiff = Math.abs(best.price - idealPrice);
+    for (var i = 0; i < targets.length; i++) {
+      var diff = Math.abs(targets[i].price - idealPrice);
+      if (diff < bestDiff) {
+        best = targets[i];
+        bestDiff = diff;
+      }
+    }
+    selTargetId = best.id;
+    renderUpgrade(true);
+  }
+
+  function renderInventory() {
+    var grid = document.getElementById("invGrid");
+    if (inv.length === 0) {
+      grid.innerHTML = '<div class="empty">Инвентарь пуст. Открой кейс выше.</div>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < inv.length; i++) {
+      var it = inv[i];
+      var sel = (tab === "upg" && selInvUid === it.uid) ? " sel" : "";
+      var act = (tab === "upg")
+        ? '<button type="button" class="btn-sell" style="margin-bottom:4px;background:#4f46e5" onclick="window.selectForUpgrade(' + it.uid + ')">В апгрейд</button>'
+        : "";
+      html += '<div class="card' + sel + '" style="border-bottom:3px solid ' + it.color + '">' +
+        visualHTML(it) +
+        '<div class="name">' + it.name + '</div>' +
+        '<div class="price">' + it.price + ' ₽</div>' +
+        act +
+        '<button type="button" class="btn-sell" onclick="window.sellItem(' + it.uid + ')">Продать</button>' +
+        '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  window.toggleDep = toggleDep;
+  window.tryDeposit = tryDeposit;
+  window.claimSecret = claimSecret;
+  window.usePromo = usePromo;
+  window.setTab = setTab;
+  window.pickCase = pickCase;
+  window.openCase = openCase;
+  window.sellItem = sellItem;
+  window.sellAll = sellAll;
+  window.selectForUpgrade = selectForUpgrade;
+  window.pickTarget = pickTarget;
+  window.doUpgrade = doUpgrade;
+  window.onChanceInput = onChanceInput;
+  window.closeFounder = closeFounder;
+
+  styleCrate();
+  fillIdleTrack();
+  renderStats();
+  renderInventory();
+  if (diagEl) diagEl.textContent = "Сборка v8: JS активен";
+})();
+</script>
+</body>
+</html>
