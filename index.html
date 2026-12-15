@@ -212,12 +212,17 @@ input{width:105px;padding:7px;border-radius:8px;border:1px solid #444;background
     return list;
   }
 
-  var KAPA_IMGS = makeCandidates("kapa", ["jpg", "JPG", "jpeg", "JPEG", "png", "PNG", "webp"]);
-    var ANTHEM_URLS = [
+   var KAPA_IMGS = [
+    "./IMG_0065.png",
+    "IMG_0065.png",
+    RAW_BASE + "IMG_0065.png"
+  ].concat(makeCandidates("IMG_0065", ["png", "PNG", "jpeg", "JPEG", "jpg", "JPG", "webp"]), makeCandidates("kapa", ["jpg", "JPG", "jpeg", "JPEG", "png", "PNG", "webp"]));
+  var ANTHEM_URLS = [
     "./gemini_music%20(1).mp3",
     "./gemini_music (1).mp3",
     RAW_BASE + "gemini_music%20(1).mp3"
   ].concat(makeCandidates("gemini-music", ["mp3", "MP3", "wav", "WAV", "m4a", "M4A", "ogg", "OGG"]));
+ 
 
 
   var olympItems = [];
