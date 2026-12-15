@@ -70,4 +70,84 @@ input{width:105px;padding:7px;border-radius:8px;border:1px solid #444;background
 .sell{width:100%;background:#2d2847;color:#4ade80;padding:5px;border-radius:6px;font-size:11px;margin-top:4px}
 </style>
 </head>
+<body>
+<header>
+  <div class="logo">👵 БАБСКИЙ ДРОП</div>
+  <div class="stats">
+    <span id="keysCnt">🗝 0</span>
+    <span id="balance">1000 ₽</span>
+    <button type="button" class="btn-dep" id="bDep">+ Внести</button>
+  </div>
+</header>
+<div id="depModal" class="modal">
+  <div style="font-weight:700">Пополнение баланса</div>
+  <div id="excuseText" class="excuse"></div>
+  <div><input type="number" id="depInput" value="3"><button type="button" class="btn-ok" id="bDoDep">Внести</button></div>
+  <div class="promo-row">
+    <input type="text" id="promoInput" placeholder="Промокод">
+    <button type="button" class="btn-promo" id="bPromo">Применить</button>
+    <div id="promoMsg" class="promo-msg"></div>
+  </div>
+  <button type="button" id="secBtn" class="sec-btn">🕵️ Раскусил схему (+500 ₽)</button>
+</div>
+<div class="tabs">
+  <button type="button" class="tab on" id="tCase">📦 Кейсы</button>
+  <button type="button" class="tab" id="tUpg">⚡ Апгрейд</button>
+</div>
+<div class="box" id="vCase">
+  <div class="c-pick">
+    <button type="button" class="c-btn on" id="cBab">👵 Бабский<br>200 ₽</button>
+    <button type="button" class="c-btn olymp" id="cOly">🏅 Олимп. дер.<br>350 ₽</button>
+    <button type="button" class="c-btn health" id="cHea">💚 Здоровье<br>1 🗝</button>
+  </div>
+  <div style="font-weight:800;font-size:14px" id="caseTitle">Бабский кейс</div>
+  <div class="stage">
+    <div class="crate" id="crate">
+      <div class="glow" id="cGlow"></div>
+      <div class="crate-lid" id="cLid"><div class="latch"></div></div>
+      <div class="crate-base" id="cBase"><div class="crate-badge" id="cBadge">👵</div></div>
+    </div>
+  </div>
+  <div class="r-wrap"><div class="ptr"></div><div class="track" id="track"></div></div>
+  <button type="button" class="btn-main" id="spinBtn">ОТКРЫТЬ ЗА 200 ₽</button>
+  <div class="msg" id="winMsg"></div>
+</div>
+<div class="box" id="vUpg" style="display:none">
+  <div style="font-weight:800">⚡ Апгрейд персонажа</div>
+  <div class="arena"><div class="slot" id="sSrc"></div><div style="color:#ff4d8d;font-weight:800">➔</div><div class="slot" id="sDst"></div></div>
+  <div class="tlist" id="tList"></div>
+  <div style="font-size:13px;font-weight:700;color:#4ade80" id="chTxt">Шанс: 0%</div>
+  <div class="bar"><div class="zone" id="uZone" style="width:0%"></div><div class="needle" id="uNeedle"></div></div>
+  <button type="button" class="btn-main" id="upgBtn">ПРОКАЧАТЬ</button>
+  <div class="msg" id="upgMsg"></div>
+</div>
+<div class="inv-h"><span>🎒 Инвентарь (жми для апгрейда)</span><span id="invCnt" style="color:#888">0 шт.</span></div>
+<div class="grid" id="invGrid"></div>
+<script>
+var bal=1000,keys=0,minDep=0,clicks=0,busy=false,promoUsed=false,ctx=null,sel=-1,dst='shera',curCase='bab',inv=[];
+var ex=['Шлюз на обеде. Минимум {m} ₽!','Налог на интерфейс. От {m} ₽!','Бабки подняли тариф: {m} ₽!','Сервер греется. Минимум {m} ₽!','Инфляция! Вноси от {m} ₽!'];
+var babPool=[
+  {id:'kopa',n:'Копа',p:90,c:'#9ca3af',e:'🐝',w:45,i:''},
+  {id:'shera',n:'Шера',p:180,c:'#3b82f6',e:'🦋',w:30,i:'./IMG_0064.jpeg'},
+  {id:'burduzh',n:'Бурдуж Халифа',p:450,c:'#a855f7',e:'🏢',w:15,i:'./IMG_0066.jpeg'},
+  {id:'dzhina',n:'Джина Валентина',p:1200,c:'#ec4899',e:'💃',w:7,i:''},
+  {id:'kapa',n:'Баба Капа',p:5000,c:'#fbbf24',e:'👵',w:3,i:'./kapa.jpg'}
+];
+var olyPool=[
+  {id:'oly_pass',n:'Талон в баню',p:150,c:'#9ca3af',e:'🧖',w:36,i:''},
+  {id:'hkey',n:'Ключ здоровья',p:400,c:'#38bdf8',e:'🗝',w:34,i:'',isKey:true},
+  {id:'oly_medal',n:'Медаль двора',p:650,c:'#f59e0b',e:'🏅',w:20,i:''},
+  {id:'oly_cup',n:'Кубок Олимп. дер.',p:1900,c:'#fbbf24',e:'🏆',w:10,i:''}
+];
+var heaPool=[
+  {id:'h_tea',n:'Ромашковый чай',p:500,c:'#34d399',e:'🍵',w:40,i:''},
+  {id:'h_balm',n:'Бальзам Звёздочка',p:1100,c:'#10b981',e:'🌿',w:32,i:''},
+  {id:'h_san',n:'Путёвка в санаторий',p:2800,c:'#38bdf8',e:'🩺',w:20,i:''},
+  {id:'h_imm',n:'Богатырское здоровье',p:6500,c:'#fbbf24',e:'💚',w:8,i:''}
+];
+var cases={
+  bab:{title:'Бабский кейс',price:200,needKey:false,badge:'👵',bg:'linear-gradient(135deg,#831843,#db2777)',glow:'#ff4d8d',pool:babPool},
+  oly:{title:'Олимпийская деревня',price:350,needKey:false,badge:'🏅',bg:'linear-gradient(135deg,#78350f,#d97706)',glow:'#fbbf24',pool:olyPool},
+  hea:{title:'Кейс здоровья',price:0,needKey:true,badge:'💚',bg:'linear-gradient(135deg,#064e3b,#059669)',glow:'#34d399',pool:heaPool}
+};
 
